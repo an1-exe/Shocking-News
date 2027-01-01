@@ -3,39 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loading...</title>
+  <title>Watch Video</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
-    video { width: 100vw; height: 100vh; object-fit: cover; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Keep the video completely invisible until clicked */
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    /* Full-screen black cover with centered play button */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .play-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    #overlay:hover .play-btn {
+      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .play-icon {
+      width: 0;
+      height: 0;
+      margin-left: 6px;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-left: 30px solid #fff;
+    }
+
+    .play-label {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+    }
+
+    /* Text banner revealed only after clicking play */
+    #prank-text {
+      position: fixed;
+      top: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      text-align: center;
+      color: #fff;
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 0 6px #000;
+      z-index: 5;
+      display: none;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
-  <video id="vid" autoplay muted loop playsinline>
-    <source src="video.mp4" type="video/mp4">
-  </video>
+  <div id="overlay">
+    <div class="play-btn">
+      <div class="play-icon"></div>
+    </div>
+    <div class="play-label">Click to play video</div>
+  </div>
+
+  <div id="prank-text">U GOT RICKROLLED</div>
+
+  <video id="vid" src="video.mp4" loop playsinline preload="auto"></video>
 
   <script>
+    const overlay = document.getElementById("overlay");
     const vid = document.getElementById("vid");
+    const prankText = document.getElementById("prank-text");
 
-    // Attempt unmuted playback first; fall back to muted if blocked by the browser
-    vid.muted = false;
-    vid.play().catch(() => {
-      vid.muted = true;
-      vid.play();
-    });
-
-    // Unmute automatically on the first click, tap, or keypress anywhere on the page
-    const unmute = () => {
+    overlay.addEventListener("click", () => {
+      overlay.style.display = "none";
+      vid.style.opacity = "1";
+      prankText.style.display = "block";
       vid.muted = false;
       vid.play();
-      document.removeEventListener("click", unmute);
-      document.removeEventListener("touchstart", unmute);
-      document.removeEventListener("keydown", unmute);
-    };
-    document.addEventListener("click", unmute);
-    document.addEventListener("touchstart", unmute);
-    document.addEventListener("keydown", unmute);
+    });
   </script>
 </body>
 </html>
